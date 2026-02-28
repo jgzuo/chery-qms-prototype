@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问题详情 - IM-2024-156 - Q-Galaxy 质量管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE',
+                            300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6',
+                            600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A',
+                        },
+                        slate: { 850: '#1E293B', 900: '#0F172A' }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .transition-all-200 { transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-enter { animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-focus:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 30px;
+            bottom: 0;
+            width: 2px;
+            background: #E5E7EB;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 antialiased">
+
+    <div x-data="{ sidebarOpen: true, activeTab: 'overview' }" class="flex h-screen overflow-hidden">
+
+        <!-- 侧边栏 -->
+        <aside :class="sidebarOpen ? 'w-60' : 'w-16'" class="bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20">
+            <div class="h-14 flex items-center px-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-lg shrink-0">Q</div>
+                    <span x-show="sidebarOpen" class="font-serif font-semibold text-white text-lg tracking-tight">Q-Galaxy</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">首页工作台</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">问题管理</div>
+
+                <a href="daily-clear-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题日清</span>
+                    <span x-show="sidebarOpen" class="ml-auto px-2 py-0.5 text-xs bg-slate-700 text-slate-300 rounded-full">5</span>
+                </a>
+
+                <a href="issue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600/20 text-primary-400 transition-all-200">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="font-medium">问题改进</span>
+                    <span x-show="sidebarOpen" class="ml-auto px-2 py-0.5 text-xs bg-primary-600/30 text-primary-300 rounded-full">12</span>
+                </a>
+
+                <a href="clue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">缺陷线索</span>
+                    <span x-show="sidebarOpen" class="ml-auto px-2 py-0.5 text-xs bg-slate-700 text-slate-300 rounded-full">8</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">质量管理</div>
+
+                <a href="qlc-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">QLC管理</span>
+                </a>
+
+                <a href="loophole-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">漏洞管理</span>
+                    <span x-show="sidebarOpen" class="ml-auto px-2 py-0.5 text-xs bg-slate-700 text-slate-300 rounded-full">3</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">知识管理</div>
+
+                <a href="knowledge-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">经验提炼</span>
+                </a>
+
+                <a href="review-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题复盘</span>
+                </a>
+
+                <a href="deploy-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题横展</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">数据分析</div>
+
+                <a href="report-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">统计报表</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800">
+                <button @click="sidebarOpen = !sidebarOpen" class="w-full flex items-center justify-center p-2 rounded-lg hover:bg-slate-800 text-slate-400 transition-all-200">
+                    <i data-lucide="chevron-left" :class="sidebarOpen ? '' : 'rotate-180'" class="w-5 h-5 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- 顶部导航 -->
+            <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+                <nav class="flex items-center gap-2 text-sm text-gray-500">
+                    <a href="dashboard.html" class="hover:text-gray-700">首页</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <a href="issue-list.html" class="hover:text-gray-700">问题改进</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span class="font-medium text-gray-800">IM-2024-156</span>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-gray-100 transition-all-200">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">张</div>
+                            <span class="text-sm font-medium text-gray-700">张工程师</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+
+                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="user" class="w-4 h-4"></i>个人资料
+                            </a>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="settings" class="w-4 h-4"></i>设置
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="login.html" class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="flex-1 overflow-auto p-6">
+                <div class="page-enter">
+
+                    <!-- 问题标题区域 -->
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6 mb-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="text-sm text-gray-500">IM-2024-156</span>
+                                    <span class="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded-full font-medium">A级-致命</span>
+                                    <span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded-full">对策实施中</span>
+                                </div>
+                                <h1 class="text-xl font-semibold text-gray-800 mb-2">车身焊接强度不足 - C柱焊点开裂</h1>
+                                <p class="text-gray-600 text-sm">总装车间在例行质检中发现C柱焊点存在开裂现象，经抽样检测，焊接强度未达到设计标准，存在安全隐患。</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors text-sm">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                    编辑
+                                </button>
+                                <button class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors text-sm">
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    分享
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 基本信息 -->
+                        <div class="grid grid-cols-6 gap-4 mt-6 pt-6 border-t border-gray-100">
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">责任部门</div>
+                                <div class="text-sm font-medium text-gray-800">整车制造中心</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">责任人</div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center text-xs text-primary-700 font-medium">李</div>
+                                    <span class="text-sm font-medium text-gray-800">李明</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">创建日期</div>
+                                <div class="text-sm font-medium text-gray-800">2024-02-20</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">目标完成日期</div>
+                                <div class="text-sm font-medium text-red-600">2024-03-15</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">所属项目</div>
+                                <div class="text-sm font-medium text-gray-800">G3项目</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">关联车型</div>
+                                <div class="text-sm font-medium text-gray-800">G3 SUV</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab导航 -->
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 mb-6">
+                        <div class="border-b border-gray-200">
+                            <div class="flex">
+                                <button @click="activeTab = 'overview'" :class="activeTab === 'overview' ? 'border-b-2 border-primary-600 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    问题概览
+                                </button>
+                                <button @click="activeTab = 'analysis'" :class="activeTab === 'analysis' ? 'border-b-2 border-primary-600 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    根因分析
+                                </button>
+                                <button @click="activeTab = 'action'" :class="activeTab === 'action' ? 'border-b-2 border-primary-600 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    对策计划
+                                </button>
+                                <button @click="activeTab = 'progress'" :class="activeTab === 'progress' ? 'border-b-2 border-primary-600 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    进度跟踪
+                                </button>
+                                <button @click="activeTab = 'verify'" :class="activeTab === 'verify' ? 'border-b-2 border-primary-600 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    效果验证
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tab内容 -->
+                        <div class="p-6">
+                            <!-- 问题概览 -->
+                            <div x-show="activeTab === 'overview'" class="space-y-6">
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-gray-800 mb-3">问题描述</h3>
+                                        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed">
+                                            <p class="mb-3">在总装车间例行质检过程中，质检人员发现G3 SUV车型C柱区域存在焊点开裂现象。经随机抽样检测（样本量n=50），发现：</p>
+                                            <ul class="list-disc list-inside space-y-1 text-gray-600">
+                                                <li>焊点开裂率：8%（4/50）</li>
+                                                <li>焊接强度平均值：3.2kN（标准值≥4.5kN）</li>
+                                                <li>主要开裂位置：C柱上侧与车顶连接处</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-gray-800 mb-3">影响范围</h3>
+                                        <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed">
+                                            <ul class="space-y-2">
+                                                <li class="flex items-start gap-2">
+                                                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 mt-0.5"></i>
+                                                    <span>涉及车型：G3 SUV全系</span>
+                                                </li>
+                                                <li class="flex items-start gap-2">
+                                                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 mt-0.5"></i>
+                                                    <span>生产批次：2024年1月-2月生产车辆</span>
+                                                </li>
+                                                <li class="flex items-start gap-2">
+                                                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 mt-0.5"></i>
+                                                    <span>预估受影响车辆：约1,200台</span>
+                                                </li>
+                                                <li class="flex items-start gap-2">
+                                                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 mt-0.5"></i>
+                                                    <span>安全风险：车身结构强度降低，极端情况下影响乘员安全</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 class="text-sm font-semibold text-gray-800 mb-3">问题进展时间线</h3>
+                                    <div class="relative space-y-6">
+                                        <div class="timeline-line"></div>
+
+                                        <div class="flex gap-4 relative">
+                                            <div class="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-white shrink-0 z-10">
+                                                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1 pb-2">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="font-medium text-gray-800">问题发现</span>
+                                                    <span class="text-xs text-gray-500">2024-02-20 09:30</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">质检人员在例行检查中发现C柱焊点开裂</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex gap-4 relative">
+                                            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0 z-10">
+                                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1 pb-2">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="font-medium text-gray-800">问题提报</span>
+                                                    <span class="text-xs text-gray-500">2024-02-20 11:00</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">正式录入系统，指派责任人李明跟进</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex gap-4 relative">
+                                            <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white shrink-0 z-10">
+                                                <i data-lucide="search" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1 pb-2">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="font-medium text-gray-800">根因分析完成</span>
+                                                    <span class="text-xs text-gray-500">2024-02-25 16:00</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">完成5Why分析和鱼骨图分析，确定根本原因</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex gap-4 relative">
+                                            <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white shrink-0 z-10">
+                                                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1 pb-2">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="font-medium text-gray-800">对策方案审批</span>
+                                                    <span class="text-xs text-gray-500">2024-03-01 10:00</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">改进措施方案通过评审，进入实施阶段</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex gap-4 relative">
+                                            <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-white shrink-0 z-10">
+                                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="font-medium text-gray-800">对策实施中</span>
+                                                    <span class="text-xs text-gray-500">预计2024-03-15完成</span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">当前进度：65%</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 根因分析 -->
+                            <div x-show="activeTab === 'analysis'" class="space-y-6" style="display: none;">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-semibold text-gray-800">5Why 根因分析</h3>
+                                    <button class="text-sm text-primary-600 hover:text-primary-700">编辑分析</button>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="flex gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-bold text-sm shrink-0">1</div>
+                                        <div class="flex-1 bg-red-50 rounded-lg p-4">
+                                            <div class="font-medium text-gray-800 mb-1">为什么C柱焊点开裂？</div>
+                                            <div class="text-sm text-gray-600">焊接强度不足，未达到设计标准</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-sm shrink-0">2</div>
+                                        <div class="flex-1 bg-orange-50 rounded-lg p-4">
+                                            <div class="font-medium text-gray-800 mb-1">为什么焊接强度不足？</div>
+                                            <div class="text-sm text-gray-600">焊接电流参数设置偏低，焊点熔深不够</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600 font-bold text-sm shrink-0">3</div>
+                                        <div class="flex-1 bg-yellow-50 rounded-lg p-4">
+                                            <div class="font-medium text-gray-800 mb-1">为什么焊接电流参数偏低？</div>
+                                            <div class="text-sm text-gray-600">焊接机器人程序版本未更新，使用的是旧版工艺参数</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-sm shrink-0">4</div>
+                                        <div class="flex-1 bg-emerald-50 rounded-lg p-4">
+                                            <div class="font-medium text-gray-800 mb-1">为什么程序版本未更新？</div>
+                                            <div class="text-sm text-gray-600">工艺变更后未同步更新机器人控制系统</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm shrink-0">5</div>
+                                        <div class="flex-1 bg-primary-50 rounded-lg p-4 border-2 border-primary-200">
+                                            <div class="font-medium text-gray-800 mb-1">为什么工艺变更未同步？</div>
+                                            <div class="text-sm text-gray-600 font-medium text-primary-700">工艺变更管理流程缺失，缺乏有效的变更通知和验证机制（根本原因）</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-6 border-t border-gray-200">
+                                    <h3 class="text-sm font-semibold text-gray-800 mb-3">鱼骨图分析</h3>
+                                    <div class="bg-gray-50 rounded-lg p-6 text-center">
+                                        <p class="text-gray-500 mb-4">鱼骨图可视化展示</p>
+                                        <div class="flex justify-center">
+                                            <button class="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg text-sm">
+                                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                                                查看完整鱼骨图
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 对策计划 -->
+                            <div x-show="activeTab === 'action'" class="space-y-6" style="display: none;">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-semibold text-gray-800">改进对策清单</h3>
+                                    <button class="flex items-center gap-2 px-3 py-1.5 bg-primary-600 text-white rounded-lg text-sm">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        添加对策
+                                    </button>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div class="bg-gray-50 rounded-lg p-4">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center gap-3">
+                                                <span class="px-2 py-0.5 text-xs bg-primary-100 text-primary-700 rounded">对策1</span>
+                                                <span class="font-medium text-gray-800">更新焊接机器人控制程序</span>
+                                            </div>
+                                            <span class="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-full">已完成</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-3">将所有焊接机器人程序更新至V2.3版本，调整C柱焊接电流参数至4500A</p>
+                                        <div class="flex items-center gap-6 text-sm text-gray-500">
+                                            <span>责任人：张工</span>
+                                            <span>计划完成：2024-03-05</span>
+                                            <span>实际完成：2024-03-03</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-gray-50 rounded-lg p-4">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center gap-3">
+                                                <span class="px-2 py-0.5 text-xs bg-primary-100 text-primary-700 rounded">对策2</span>
+                                                <span class="font-medium text-gray-800">建立工艺变更管理流程</span>
+                                            </div>
+                                            <span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded-full">进行中</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-3">制定《工艺变更管理规范》，明确变更申请、审批、通知、验证各环节职责</p>
+                                        <div class="flex items-center gap-6 text-sm text-gray-500">
+                                            <span>责任人：王工</span>
+                                            <span>计划完成：2024-03-15</span>
+                                            <span>当前进度：60%</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-gray-50 rounded-lg p-4">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center gap-3">
+                                                <span class="px-2 py-0.5 text-xs bg-primary-100 text-primary-700 rounded">对策3</span>
+                                                <span class="font-medium text-gray-800">加强首件检验和过程监控</span>
+                                            </div>
+                                            <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">待开始</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-3">增加焊接强度检测频次，每班次首件必检，过程中每50台抽检1台</p>
+                                        <div class="flex items-center gap-6 text-sm text-gray-500">
+                                            <span>责任人：李工</span>
+                                            <span>计划完成：2024-03-20</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 进度跟踪 -->
+                            <div x-show="activeTab === 'progress'" class="space-y-6" style="display: none;">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-semibold text-gray-800">当前进度</h3>
+                                    <span class="text-2xl font-bold text-primary-600">65%</span>
+                                </div>
+
+                                <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full w-[65%] bg-gradient-to-r from-primary-500 to-primary-600 rounded-full"></div>
+                                </div>
+
+                                <div class="grid grid-cols-4 gap-4">
+                                    <div class="text-center p-4 bg-emerald-50 rounded-lg">
+                                        <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white mx-auto mb-2">
+                                            <i data-lucide="check" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-800">问题识别</div>
+                                        <div class="text-xs text-gray-500 mt-1">已完成</div>
+                                    </div>
+                                    <div class="text-center p-4 bg-emerald-50 rounded-lg">
+                                        <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white mx-auto mb-2">
+                                            <i data-lucide="check" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-800">根因分析</div>
+                                        <div class="text-xs text-gray-500 mt-1">已完成</div>
+                                    </div>
+                                    <div class="text-center p-4 bg-amber-50 rounded-lg border-2 border-amber-300">
+                                        <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center text-white mx-auto mb-2">
+                                            <i data-lucide="loader-2" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-800">对策实施</div>
+                                        <div class="text-xs text-amber-600 mt-1">进行中 65%</div>
+                                    </div>
+                                    <div class="text-center p-4 bg-gray-100 rounded-lg">
+                                        <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-white mx-auto mb-2">
+                                            <i data-lucide="circle" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-600">效果验证</div>
+                                        <div class="text-xs text-gray-500 mt-1">待开始</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 效果验证 -->
+                            <div x-show="activeTab === 'verify'" class="space-y-6" style="display: none;">
+                                <div class="text-center py-12">
+                                    <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                                        <i data-lucide="clock" class="w-8 h-8 text-gray-400"></i>
+                                    </div>
+                                    <h3 class="text-lg font-medium text-gray-800 mb-2">效果验证阶段暂未开始</h3>
+                                    <p class="text-gray-500 mb-4">待对策实施完成后，将进入效果验证阶段</p>
+                                    <p class="text-sm text-gray-400">预计开始时间：2024-03-16</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

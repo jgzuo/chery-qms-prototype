@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页工作台 - Q-Galaxy 质量管理系统</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            200: '#BFDBFE',
+                            300: '#93C5FD',
+                            400: '#60A5FA',
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                            800: '#1E40AF',
+                            900: '#1E3A8A',
+                        },
+                        slate: {
+                            850: '#1E293B',
+                            900: '#0F172A',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04)',
+                        'glass': '0 8px 32px rgba(0, 0, 0, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Smooth transitions */
+        .transition-all-200 {
+            transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Page transition */
+        .page-enter {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Input focus ring */
+        .input-focus:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Chart animations */
+        @keyframes chartGrow {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        .animate-chart-line {
+            stroke-dasharray: 1000;
+            animation: chartGrow 1.5s ease-out forwards;
+        }
+
+        /* Stat card hover */
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 antialiased">
+
+    <!-- 页面容器 -->
+    <div x-data="{ sidebarOpen: true, userMenuOpen: false }" class="flex h-screen overflow-hidden">
+
+        <!-- 侧边栏 -->
+        <aside
+            :class="sidebarOpen ? 'w-60' : 'w-16'"
+            class="bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20"
+        >
+            <!-- Logo区域 -->
+            <div class="h-14 flex items-center px-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-lg shrink-0">
+                        Q
+                    </div>
+                    <span x-show="sidebarOpen" class="font-serif font-semibold text-white text-lg tracking-tight transition-opacity duration-300">
+                        Q-Galaxy
+                    </span>
+                </div>
+            </div>
+
+            <!-- 导航菜单 -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <!-- 首页 -->
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600/20 text-primary-400 transition-all-200 group">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="font-medium transition-opacity duration-300">首页工作台</span>
+                </a>
+
+                <!-- 分组：问题管理 -->
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    问题管理
+                </div>
+
+                <a href="daily-clear-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">问题日清</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">5</span>
+                </a>
+
+                <a href="issue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">问题改进</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">12</span>
+                </a>
+
+                <a href="clue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">缺陷线索</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">8</span>
+                </a>
+
+                <!-- 分组：质量管理 -->
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    质量管理
+                </div>
+
+                <a href="qlc-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">QLC管理</span>
+                </a>
+
+                <a href="loophole-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">漏洞管理</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">3</span>
+                </a>
+
+                <!-- 分组：知识管理 -->
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    知识管理
+                </div>
+
+                <a href="knowledge-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">经验提炼</span>
+                </a>
+
+                <a href="review-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">问题复盘</span>
+                </a>
+
+                <a href="deploy-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">问题横展</span>
+                </a>
+
+                <!-- 分组：数据分析 -->
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    数据分析
+                </div>
+
+                <a href="report-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200 group">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="transition-opacity duration-300">统计报表</span>
+                </a>
+            </nav>
+
+            <!-- 侧边栏底部 -->
+            <div class="p-3 border-t border-slate-800">
+                <button
+                    @click="sidebarOpen = !sidebarOpen"
+                    class="w-full flex items-center justify-center p-2 rounded-lg hover:bg-slate-800 text-slate-400 transition-all-200"
+                >
+                    <i data-lucide="chevron-left" :class="sidebarOpen ? '' : 'rotate-180'" class="w-5 h-5 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- 顶部导航 -->
+            <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+                <!-- 面包屑 -->
+                <nav class="flex items-center gap-2 text-sm text-gray-500">
+                    <span class="hover:text-gray-700 cursor-pointer">首页</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span class="font-medium text-gray-800">工作台</span>
+                </nav>
+
+                <!-- 右侧工具栏 -->
+                <div class="flex items-center gap-4">
+                    <!-- 搜索 -->
+                    <div class="relative">
+                        <input
+                            type="text"
+                            placeholder="搜索问题、任务..."
+                            class="w-64 pl-10 pr-4 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm input-focus"
+                        >
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    </div>
+
+                    <!-- 通知 -->
+                    <button class="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all-200">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+
+                    <!-- 用户菜单 -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button
+                            @click="open = !open"
+                            class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-gray-100 transition-all-200"
+                        >
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">
+                                张
+                            </div>
+                            <span class="text-sm font-medium text-gray-700">张工程师</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+
+                        <!-- 下拉菜单 -->
+                        <div
+                            x-show="open"
+                            @click.away="open = false"
+                            x-transition
+                            class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50"
+                        >
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                                个人资料
+                            </a>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                设置
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="flex-1 overflow-auto p-6">
+                <div class="page-enter">
+                    <!-- 页面标题 -->
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-serif font-semibold text-gray-800 mb-2">首页工作台</h1>
+                        <p class="text-gray-500">欢迎回来，张工程师。今天有待处理 <span class="text-primary-600 font-medium">8</span> 项任务。</p>
+                    </div>
+
+                    <!-- 统计卡片区域 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <!-- 待办任务 -->
+                        <div class="stat-card bg-white rounded-xl p-5 shadow-soft border border-gray-100">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">待办任务</p>
+                                    <h3 class="text-3xl font-bold text-gray-800">24</h3>
+                                    <p class="text-xs text-red-500 mt-1 flex items-center gap-1">
+                                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                                        较昨日 +3
+                                    </p>
+                                </div>
+                                <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
+                                    <i data-lucide="clipboard-list" class="w-5 h-5 text-primary-600"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-1 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full w-3/4 bg-primary-500 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- 问题处理中 -->
+                        <div class="stat-card bg-white rounded-xl p-5 shadow-soft border border-gray-100">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">问题处理中</p>
+                                    <h3 class="text-3xl font-bold text-gray-800">12</h3>
+                                    <p class="text-xs text-amber-500 mt-1 flex items-center gap-1">
+                                        <i data-lucide="minus" class="w-3 h-3"></i>
+                                        持平
+                                    </p>
+                                </div>
+                                <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+                                    <i data-lucide="loader-2" class="w-5 h-5 text-amber-600"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-1 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full w-1/2 bg-amber-500 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- 本月完成 -->
+                        <div class="stat-card bg-white rounded-xl p-5 shadow-soft border border-gray-100">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">本月完成</p>
+                                    <h3 class="text-3xl font-bold text-gray-800">156</h3>
+                                    <p class="text-xs text-emerald-500 mt-1 flex items-center gap-1">
+                                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                                        较上月 +12%
+                                    </p>
+                                </div>
+                                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-1 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full w-4/5 bg-emerald-500 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- 风险预警 -->
+                        <div class="stat-card bg-white rounded-xl p-5 shadow-soft border border-gray-100">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">风险预警</p>
+                                    <h3 class="text-3xl font-bold text-gray-800">3</h3>
+                                    <p class="text-xs text-red-500 mt-1 flex items-center gap-1">
+                                        <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                                        需立即处理
+                                    </p>
+                                </div>
+                                <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+                                    <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 h-1 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-full w-1/4 bg-red-500 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 主要内容区域 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 左侧：图表区域 (占2列) -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- 问题趋势图 -->
+                            <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-800">问题趋势分析</h3>
+                                        <p class="text-sm text-gray-500 mt-1">近30天问题处理趋势</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="px-3 py-1.5 text-sm bg-primary-50 text-primary-600 rounded-lg font-medium">本月</button>
+                                        <button class="px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-50 rounded-lg">本季</button>
+                                        <button class="px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-50 rounded-lg">本年</button>
+                                    </div>
+                                </div>
+
+                                <!-- 简化版SVG图表 -->
+                                <div class="h-64 relative">
+                                    <svg viewBox="0 0 800 250" class="w-full h-full">
+                                        <!-- 网格线 -->
+                                        <line x1="50" y1="200" x2="750" y2="200" stroke="#E5E7EB" stroke-width="1"/>
+                                        <line x1="50" y1="150" x2="750" y2="150" stroke="#E5E7EB" stroke-width="1"/>
+                                        <line x1="50" y1="100" x2="750" y2="100" stroke="#E5E7EB" stroke-width="1"/>
+                                        <line x1="50" y1="50" x2="750" y2="50" stroke="#E5E7EB" stroke-width="1"/>
+
+                                        <!-- Y轴标签 -->
+                                        <text x="35" y="205" class="text-xs fill-gray-400" text-anchor="end">0</text>
+                                        <text x="35" y="155" class="text-xs fill-gray-400" text-anchor="end">25</text>
+                                        <text x="35" y="105" class="text-xs fill-gray-400" text-anchor="end">50</text>
+                                        <text x="35" y="55" class="text-xs fill-gray-400" text-anchor="end">75</text>
+
+                                        <!-- 新建问题线 (蓝色) -->
+                                        <polyline
+                                            fill="none"
+                                            stroke="#3B82F6"
+                                            stroke-width="2"
+                                            points="50,120 120,100 190,130 260,80 330,90 400,70 470,85 540,60 610,75 680,50 750,65"
+                                            class="animate-chart-line"
+                                        />
+
+                                        <!-- 已解决问题线 (绿色) -->
+                                        <polyline
+                                            fill="none"
+                                            stroke="#10B981"
+                                            stroke-width="2"
+                                            points="50,140 120,120 190,140 260,100 330,110 400,90 470,100 540,80 610,90 680,70 750,80"
+                                            class="animate-chart-line"
+                                            style="animation-delay: 0.3s"
+                                        />
+
+                                        <!-- 数据点 - 新建问题 -->
+                                        <circle cx="50" cy="120" r="4" fill="#3B82F6"/>
+                                        <circle cx="150" cy="95" r="4" fill="#3B82F6"/>
+                                        <circle cx="250" cy="110" r="4" fill="#3B82F6"/>
+                                        <circle cx="350" cy="70" r="4" fill="#3B82F6"/>
+                                        <circle cx="450" cy="80" r="4" fill="#3B82F6"/>
+                                        <circle cx="550" cy="60" r="4" fill="#3B82F6"/>
+                                        <circle cx="650" cy="55" r="4" fill="#3B82F6"/>
+                                        <circle cx="750" cy="65" r="4" fill="#3B82F6"/>
+
+                                        <!-- X轴标签 -->
+                                        <text x="50" y="230" class="text-xs fill-gray-400" text-anchor="middle">01/27</text>
+                                        <text x="200" y="230" class="text-xs fill-gray-400" text-anchor="middle">02/03</text>
+                                        <text x="350" y="230" class="text-xs fill-gray-400" text-anchor="middle">02/10</text>
+                                        <text x="500" y="230" class="text-xs fill-gray-400" text-anchor="middle">02/17</text>
+                                        <text x="650" y="230" class="text-xs fill-gray-400" text-anchor="middle">02/24</text>
+                                        <text x="750" y="230" class="text-xs fill-gray-400" text-anchor="middle">今天</text>
+                                    </svg>
+                                </div>
+
+                                <!-- 图例 -->
+                                <div class="flex gap-6 mt-4 justify-center">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-primary-500"></span>
+                                        <span class="text-sm text-gray-600">新建问题</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                        <span class="text-sm text-gray-600">已解决</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 问题分布 -->
+                            <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-6">问题分布</h3>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div class="text-center p-4 rounded-lg bg-red-50">
+                                        <div class="text-2xl font-bold text-red-600 mb-1">8</div>
+                                        <div class="text-sm text-gray-600">紧急</div>
+                                    </div>
+                                    <div class="text-center p-4 rounded-lg bg-orange-50">
+                                        <div class="text-2xl font-bold text-orange-600 mb-1">15</div>
+                                        <div class="text-sm text-gray-600">高优先级</div>
+                                    </div>
+                                    <div class="text-center p-4 rounded-lg bg-yellow-50">
+                                        <div class="text-2xl font-bold text-yellow-600 mb-1">23</div>
+                                        <div class="text-sm text-gray-600">中优先级</div>
+                                    </div>
+                                    <div class="text-center p-4 rounded-lg bg-blue-50">
+                                        <div class="text-2xl font-bold text-blue-600 mb-1">12</div>
+                                        <div class="text-sm text-gray-600">低优先级</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：待办和风险 (占1列) -->
+                        <div class="space-y-6">
+                            <!-- 待办任务 -->
+                            <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">待办任务</h3>
+                                    <a href="#" class="text-sm text-primary-600 hover:text-primary-700">查看全部</a>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 mt-0.5 group-hover:border-primary-400"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-gray-800">审核供应商质量报告</p>
+                                            <p class="text-xs text-gray-500 mt-1">截止时间：今天 17:00</p>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-red-100 text-red-600 rounded">紧急</span>
+                                    </div>
+                                    <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 mt-0.5 group-hover:border-primary-400"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-gray-800">提交月度质量分析</p>
+                                            <p class="text-xs text-gray-500 mt-1">截止时间：明天 10:00</p>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-orange-100 text-orange-600 rounded">高</span>
+                                    </div>
+                                    <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 mt-0.5 group-hover:border-primary-400"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-gray-800">更新QLC项目进度</p>
+                                            <p class="text-xs text-gray-500 mt-1">截止时间：后天</p>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-600 rounded">中</span>
+                                    </div>
+                                    <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group">
+                                        <div class="w-5 h-5 rounded border-2 border-gray-300 mt-0.5 group-hover:border-primary-400"></div>
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-gray-800">整理缺陷线索数据</p>
+                                            <p class="text-xs text-gray-500 mt-1">截止时间：03-05</p>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-600 rounded">低</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 风险预警 -->
+                            <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">风险预警</h3>
+                                    <span class="px-2 py-0.5 text-xs bg-red-100 text-red-600 rounded-full">3项</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="p-3 rounded-lg bg-red-50 border border-red-100">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <i data-lucide="alert-triangle" class="w-4 h-4 text-red-500"></i>
+                                            <span class="text-sm font-medium text-red-700">超期预警</span>
+                                        </div>
+                                        <p class="text-sm text-gray-700">问题 #2024-089 已超期 3 天</p>
+                                        <p class="text-xs text-gray-500 mt-1">创建于 2024-02-20</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-orange-50 border border-orange-100">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <i data-lucide="clock" class="w-4 h-4 text-orange-500"></i>
+                                            <span class="text-sm font-medium text-orange-700">即将到期</span>
+                                        </div>
+                                        <p class="text-sm text-gray-700">改进项目 #IP-156 距截止还有 2 天</p>
+                                        <p class="text-xs text-gray-500 mt-1">负责人：李明</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-yellow-50 border border-yellow-100">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <i data-lucide="user-x" class="w-4 h-4 text-yellow-600"></i>
+                                            <span class="text-sm font-medium text-yellow-700">责任人变更</span>
+                                        </div>
+                                        <p class="text-sm text-gray-700">漏洞 #VH-023 责任人待确认</p>
+                                        <p class="text-xs text-gray-500 mt-1">需重新分配</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 快速入口 -->
+                            <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">快速入口</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button class="p-3 rounded-lg bg-primary-50 hover:bg-primary-100 transition-colors text-center">
+                                        <i data-lucide="plus-circle" class="w-6 h-6 text-primary-600 mx-auto mb-2"></i>
+                                        <span class="text-sm text-gray-700">新建问题</span>
+                                    </button>
+                                    <button class="p-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors text-center">
+                                        <i data-lucide="file-text" class="w-6 h-6 text-emerald-600 mx-auto mb-2"></i>
+                                        <span class="text-sm text-gray-700">生成报告</span>
+                                    </button>
+                                    <button class="p-3 rounded-lg bg-amber-50 hover:bg-amber-100 transition-colors text-center">
+                                        <i data-lucide="search" class="w-6 h-6 text-amber-600 mx-auto mb-2"></i>
+                                        <span class="text-sm text-gray-700">缺陷查询</span>
+                                    </button>
+                                    <button class="p-3 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors text-center">
+                                        <i data-lucide="users" class="w-6 h-6 text-purple-600 mx-auto mb-2"></i>
+                                        <span class="text-sm text-gray-700">团队协作</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // 初始化Lucide图标
+        lucide.createIcons();
+    </script>
+</body>
+</html>

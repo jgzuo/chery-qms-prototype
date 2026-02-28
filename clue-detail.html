@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>缺陷线索详情 - CL-2024-089 - Q-Galaxy 质量管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE',
+                            300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6',
+                            600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A',
+                        },
+                        slate: { 850: '#1E293B', 900: '#0F172A' }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .transition-all-200 { transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-enter { animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-focus:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 30px;
+            bottom: 0;
+            width: 2px;
+            background: #E5E7EB;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 antialiased">
+
+    <div x-data="{ sidebarOpen: true, activeTab: 'overview' }" class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside :class="sidebarOpen ? 'w-60' : 'w-16'" class="bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20">
+            <div class="h-14 flex items-center px-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-lg shrink-0">Q</div>
+                    <span x-show="sidebarOpen" class="font-serif font-semibold text-white text-lg tracking-tight">Q-Galaxy</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">首页工作台</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">问题管理</div>
+
+                <a href="daily-clear-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题日清</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-primary-500/20 text-primary-400 px-2 py-0.5 rounded-full">5</span>
+                </a>
+
+                <a href="issue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题改进</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">12</span>
+                </a>
+
+                <a href="clue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600/20 text-primary-400 transition-all-200">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="font-medium">缺陷线索</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full">8</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">质量管理</div>
+
+                <a href="qlc-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">QLC管理</span>
+                </a>
+
+                <a href="loophole-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">漏洞管理</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full">3</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">知识管理</div>
+
+                <a href="knowledge-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">经验提炼</span>
+                </a>
+
+                <a href="review-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题复盘</span>
+                </a>
+
+                <a href="deploy-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题横展</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">数据分析</div>
+
+                <a href="report-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">统计报表</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800">
+                <button @click="sidebarOpen = !sidebarOpen" class="w-full flex items-center justify-center p-2 rounded-lg hover:bg-slate-800 text-slate-400 transition-all-200">
+                    <i data-lucide="chevron-left" :class="sidebarOpen ? '' : 'rotate-180'" class="w-5 h-5 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+                <nav class="flex items-center gap-2 text-sm text-gray-500">
+                    <a href="dashboard.html" class="hover:text-gray-700">首页</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <a href="clue-list.html" class="hover:text-gray-700">缺陷线索</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span class="font-medium text-gray-800">CL-2024-089</span>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-gray-100 transition-all-200">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">张</div>
+                            <span class="text-sm font-medium text-gray-700">张工程师</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="user" class="w-4 h-4"></i>个人资料</a>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="settings" class="w-4 h-4"></i>设置</a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="login.html" class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><i data-lucide="log-out" class="w-4 h-4"></i>退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-auto p-6">
+                <div class="page-enter">
+
+                    <!-- Page Header -->
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6 mb-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="text-sm text-gray-500">CL-2024-089</span>
+                                    <span class="px-2 py-0.5 text-xs bg-orange-100 text-orange-700 rounded-full font-medium">高风险</span>
+                                    <span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded-full">待评估</span>
+                                    <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">客户反馈</span>
+                                </div>
+                                <h1 class="text-xl font-semibold text-gray-800 mb-2">车门密封条老化投诉</h1>
+                                <p class="text-gray-600 text-sm">北方地区用户反馈，使用2年后车门密封条出现老化开裂，影响密封性能</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors shadow-sm">
+                                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                    确认评估
+                                </button>
+                                <button class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors">
+                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                    转化问题
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Key Info -->
+                        <div class="grid grid-cols-4 gap-6 mt-6 pt-6 border-t border-gray-100">
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">登记人</div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-xs text-primary-700 font-medium">李</div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">李明</div>
+                                        <div class="text-xs text-gray-500">客户服务部</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">登记日期</div>
+                                <div class="text-sm text-gray-800">2024-02-27</div>
+                                <div class="text-xs text-gray-500">14:30</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">涉及车型</div>
+                                <div class="text-sm text-gray-800">G3 SUV</div>
+                                <div class="text-xs text-gray-500">2019-2023款</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">投诉数量</div>
+                                <div class="text-sm text-gray-800">23件</div>
+                                <div class="text-xs text-gray-500">主要集中在北方寒冷地区</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 mb-6">
+                        <div class="border-b border-gray-200">
+                            <nav class="flex">
+                                <button @click="activeTab = 'overview'" :class="activeTab === 'overview' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    线索详情
+                                </button>
+                                <button @click="activeTab = 'evaluation'" :class="activeTab === 'evaluation' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    评估记录
+                                </button>
+                                <button @click="activeTab = 'timeline'" :class="activeTab === 'timeline' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">
+                                    处理历史
+                                </button>
+                            </nav>
+                        </div>
+
+                        <div class="p-6">
+                            <!-- Overview -->
+                            <div x-show="activeTab === 'overview'">
+                                <div class="grid grid-cols-3 gap-6">
+                                    <div class="col-span-2 space-y-6">
+                                        <div>
+                                            <h3 class="text-sm font-semibold text-gray-800 mb-3">线索描述</h3>
+                                            <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-700 leading-relaxed">
+                                                <p class="mb-3">近期客户服务部接到多起关于G3 SUV车型车门密封条老化的投诉，主要集中在东北、华北等寒冷地区。用户反馈车辆使用2-3年后，车门密封条出现硬化、开裂现象，导致：</p>
+                                                <ul class="list-disc list-inside space-y-1 text-gray-600">
+                                                    <li>车内噪音增大，NVH性能下降</li>
+                                                    <li>雨天出现渗水现象</li>
+                                                    <li>冬季车门密封性能下降，暖气外泄</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 class="text-sm font-semibold text-gray-800 mb-3">初步分析</h3>
+                                            <div class="bg-amber-50 border border-amber-100 rounded-lg p-4">
+                                                <div class="flex items-start gap-2 mb-3">
+                                                    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 mt-0.5"></i>
+                                                    <span class="text-sm font-medium text-amber-800">潜在质量风险</span>
+                                                </div>
+                                                <ul class="space-y-2 text-sm text-gray-700">
+                                                    <li class="flex items-start gap-2">
+                                                        <span class="text-amber-600">•</span>
+                                                        <span>密封条材料可能不符合低温环境要求</span>
+                                                    </li>
+                                                    <li class="flex items-start gap-2">
+                                                        <span class="text-amber-600">•</span>
+                                                        <span>供应商变更后材料配方可能有调整</span>
+                                                    </li>
+                                                    <li class="flex items-start gap-2">
+                                                        <span class="text-amber-600">•</span>
+                                                        <span>装配工艺可能存在应力集中点</span>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 class="text-sm font-semibold text-gray-800 mb-3">关联数据</h3>
+                                            <div class="grid grid-cols-3 gap-4">
+                                                <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                                    <div class="text-2xl font-bold text-gray-800">23</div>
+                                                    <div class="text-xs text-gray-500">投诉件数</div>
+                                                </div>
+                                                <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                                    <div class="text-2xl font-bold text-gray-800">8</div>
+                                                    <div class="text-xs text-gray-500">涉及省份</div>
+                                                </div>
+                                                <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                                    <div class="text-2xl font-bold text-gray-800">2.3年</div>
+                                                    <div class="text-xs text-gray-500">平均车龄</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-6">
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <h3 class="text-sm font-semibold text-gray-800 mb-3">线索信息</h3>
+                                            <div class="space-y-3 text-sm">
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">风险等级</span>
+                                                    <span class="text-orange-600 font-medium">高</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">当前状态</span>
+                                                    <span class="text-amber-600 font-medium">待评估</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">来源类型</span>
+                                                    <span class="text-gray-800">客户反馈</span>
+                                                </div>
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">线索类型</span>
+                                                    <span class="text-gray-800">质量缺陷</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <h3 class="text-sm font-semibold text-gray-800 mb-3">涉及区域分布</h3>
+                                            <div class="space-y-2">
+                                                <div class="flex items-center justify-between text-sm">
+                                                    <span class="text-gray-600">东北地区</span>
+                                                    <span class="font-medium">8件</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-sm">
+                                                    <span class="text-gray-600">华北地区</span>
+                                                    <span class="font-medium">10件</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-sm">
+                                                    <span class="text-gray-600">西北地区</span>
+                                                    <span class="font-medium">5件</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Evaluation -->
+                            <div x-show="activeTab === 'evaluation'" style="display: none;">
+                                <div class="text-center py-12">
+                                    <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                                        <i data-lucide="clipboard-list" class="w-8 h-8 text-gray-400"></i>
+                                    </div>
+                                    <h3 class="text-lg font-medium text-gray-800 mb-2">暂无评估记录</h3>
+                                    <p class="text-sm text-gray-500 mb-4">该线索尚未进行评估，请尽快安排专业工程师进行评估</p>
+                                    <button class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors">
+                                        开始评估
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Timeline -->
+                            <div x-show="activeTab === 'timeline'" style="display: none;">
+                                <div class="relative space-y-6 pl-8">
+                                    <div class="timeline-line"></div>
+
+                                    <div class="relative">
+                                        <div class="absolute -left-8 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                            <i data-lucide="plus" class="w-4 h-4 text-blue-600"></i>
+                                        </div>
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <span class="text-sm font-medium text-gray-800">线索登记</span>
+                                                <span class="text-xs text-gray-500">2024-02-27 14:30</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600">李明登记了该缺陷线索</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

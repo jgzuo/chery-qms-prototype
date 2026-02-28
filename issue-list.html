@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问题改进管理 - Q-Galaxy 质量管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE',
+                            300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6',
+                            600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A',
+                        },
+                        slate: { 850: '#1E293B', 900: '#0F172A' }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .transition-all-200 { transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-enter { animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-focus:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 antialiased">
+
+    <div x-data="{ sidebarOpen: true, viewMode: 'list' }" class="flex h-screen overflow-hidden">
+
+        <!-- 侧边栏 -->
+        <aside :class="sidebarOpen ? 'w-60' : 'w-16'" class="bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20">
+            <div class="h-14 flex items-center px-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-lg shrink-0">Q</div>
+                    <span x-show="sidebarOpen" class="font-serif font-semibold text-white text-lg tracking-tight">Q-Galaxy</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">首页工作台</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">问题管理</div>
+
+                <a href="daily-clear-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题日清</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">5</span>
+                </a>
+
+                <a href="issue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600/20 text-primary-400 transition-all-200">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen" class="font-medium">问题改进</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">12</span>
+                </a>
+
+                <a href="clue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">缺陷线索</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">8</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">质量管理</div>
+
+                <a href="qlc-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">QLC管理</span>
+                </a>
+
+                <a href="loophole-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">漏洞管理</span>
+                    <span x-show="sidebarOpen" class="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">3</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">知识管理</div>
+
+                <a href="knowledge-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">经验提炼</span>
+                </a>
+
+                <a href="review-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题复盘</span>
+                </a>
+
+                <a href="deploy-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">问题横展</span>
+                </a>
+
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">数据分析</div>
+
+                <a href="report-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span x-show="sidebarOpen">统计报表</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800">
+                <button @click="sidebarOpen = !sidebarOpen" class="w-full flex items-center justify-center p-2 rounded-lg hover:bg-slate-800 text-slate-400 transition-all-200">
+                    <i data-lucide="chevron-left" :class="sidebarOpen ? '' : 'rotate-180'" class="w-5 h-5 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- 顶部导航 -->
+            <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+                <nav class="flex items-center gap-2 text-sm text-gray-500">
+                    <a href="dashboard.html" class="hover:text-gray-700">首页</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span class="font-medium text-gray-800">问题改进管理</span>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索问题编号、标题..." class="w-64 pl-10 pr-4 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm input-focus">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    </div>
+
+                    <button class="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all-200">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-gray-100 transition-all-200">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">张</div>
+                            <span class="text-sm font-medium text-gray-700">张工程师</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+
+                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="user" class="w-4 h-4"></i>个人资料
+                            </a>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                <i data-lucide="settings" class="w-4 h-4"></i>设置
+                            </a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="login.html" class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="flex-1 overflow-auto p-6">
+                <div class="page-enter">
+
+                    <!-- 页面标题 -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-2xl font-serif font-semibold text-gray-800 mb-1">问题改进管理</h1>
+                            <p class="text-gray-500 text-sm">问题全生命周期跟踪，驱动持续改进</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="issue-create.html" class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                提报问题
+                            </a>
+                            <button class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors">
+                                <i data-lucide="filter" class="w-4 h-4"></i>
+                                筛选
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 问题统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">全部问题</div>
+                            <div class="text-2xl font-bold text-gray-800">156</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">分析中</div>
+                            <div class="text-2xl font-bold text-blue-600">23</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">对策制定</div>
+                            <div class="text-2xl font-bold text-amber-600">18</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">执行中</div>
+                            <div class="text-2xl font-bold text-purple-600">31</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">效果验证</div>
+                            <div class="text-2xl font-bold text-orange-600">12</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-soft border border-gray-100">
+                            <div class="text-xs text-gray-500 mb-1">已关闭</div>
+                            <div class="text-2xl font-bold text-emerald-600">72</div>
+                        </div>
+                    </div>
+
+                    <!-- 问题列表 -->
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100">
+
+                        <!-- 筛选栏 -->
+                        <div class="p-4 border-b border-gray-200">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500">阶段:</span>
+                                    <select class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm input-focus">
+                                        <option>全部阶段</option>
+                                        <option>问题识别</option>
+                                        <option>根因分析</option>
+                                        <option>对策制定</option>
+                                        <option>对策实施</option>
+                                        <option>效果验证</option>
+                                        <option>标准化</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500">严重程度:</span>
+                                    <select class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm input-focus">
+                                        <option>全部</option>
+                                        <option>A级-致命</option>
+                                        <option>B级-严重</option>
+                                        <option>C级-一般</option>
+                                        <option>D级-轻微</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500">所属项目:</span>
+                                    <select class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm input-focus">
+                                        <option>全部项目</option>
+                                        <option>G3项目</option>
+                                        <option>G4项目</option>
+                                        <option>新能源平台</option>
+                                    </select>
+                                </div>
+
+                                <div class="ml-auto flex items-center gap-2">
+                                    <div class="flex bg-gray-100 rounded-lg p-0.5">
+                                        <button @click="viewMode = 'list'" :class="viewMode === 'list' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'" class="px-3 py-1.5 rounded-md text-sm transition-all">
+                                            <i data-lucide="list" class="w-4 h-4"></i>
+                                        </button>
+                                        <button @click="viewMode = 'kanban'" :class="viewMode === 'kanban' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'" class="px-3 py-1.5 rounded-md text-sm transition-all">
+                                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 表格视图 -->
+                        <div x-show="viewMode === 'list'" class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 border-b border-gray-200">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">问题编号</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">问题标题</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">严重程度</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">当前阶段</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">责任人</th>
+                                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">创建日期</th>
+                                        <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">IM-2024-156</td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm font-medium text-gray-800">车身焊接强度不足</div>
+                                            <div class="text-xs text-gray-500 mt-0.5">C柱焊点开裂 | 总装车间</div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded-full font-medium">A级-致命</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div class="w-3/5 h-full bg-amber-500 rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs text-gray-600">对策实施</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center text-xs text-primary-700 font-medium">李</div>
+                                                <span class="text-sm text-gray-700">李明</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">2024-02-20</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <a href="issue-detail.html" class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </a>
+                                                <button class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                                </button>
+                                                <button class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">IM-2024-155</td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm font-medium text-gray-800">制动踏板行程过长</div>
+                                            <div class="text-xs text-gray-500 mt-0.5">制动系统 | 试验验证</div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="px-2 py-0.5 text-xs bg-orange-100 text-orange-700 rounded-full font-medium">B级-严重</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div class="w-2/5 h-full bg-blue-500 rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs text-gray-600">根因分析</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs text-emerald-700 font-medium">王</div>
+                                                <span class="text-sm text-gray-700">王工</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">2024-02-18</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <a href="issue-detail.html" class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </a>
+                                                <button class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                                </button>
+                                                <button class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">IM-2024-154</td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm font-medium text-gray-800">仪表板异响</div>
+                                            <div class="text-xs text-gray-500 mt-0.5">内饰件 | NVH性能</div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded-full font-medium">C级-一般</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div class="w-full h-full bg-emerald-500 rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs text-gray-600">已关闭</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-xs text-amber-700 font-medium">张</div>
+                                                <span class="text-sm text-gray-700">张伟</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">2024-02-15</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <a href="issue-detail.html" class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </a>
+                                                <button class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                                </button>
+                                                <button class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">IM-2024-153</td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm font-medium text-gray-800">空调制冷效果差</div>
+                                            <div class="text-xs text-gray-500 mt-0.5">空调系统 | 热管理</div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="px-2 py-0.5 text-xs bg-orange-100 text-orange-700 rounded-full font-medium">B级-严重</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div class="w-4/5 h-full bg-purple-500 rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs text-gray-600">效果验证</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center text-xs text-rose-700 font-medium">陈</div>
+                                                <span class="text-sm text-gray-700">陈工</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">2024-02-12</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <a href="issue-detail.html" class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </a>
+                                                <button class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                                </button>
+                                                <button class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600">
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">IM-2024-152</td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm font-medium text-gray-800">车门密封条脱落</div>
+                                            <div class="text-xs text-gray-500 mt-0.5">车身附件 | 密封性能</div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full font-medium">D级-轻微</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div class="w-1/5 h-full bg-blue-500 rounded-full"></div>
+                                                </div>
+                                                <span class="text-xs text-gray-600">问题识别</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs text-indigo-700 font-medium">刘</div>
+                                                <span class="text-sm text-gray-700">刘工</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-gray-600">2024-02-10</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <a href="issue-detail.html" class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </a>
+                                                <button class="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors">
+                                                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                                                </button>
+                                                <button class="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分页 -->
+                        <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+                            <div class="text-sm text-gray-500">
+                                显示 <span class="font-medium text-gray-800">1-5</span> 条，共 <span class="font-medium text-gray-800">156</span> 条
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button class="px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50" disabled>
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button class="px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg">1</button>
+                                <button class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">2</button>
+                                <button class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">3</button>
+                                <span class="text-gray-400">...</span>
+                                <button class="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">32</button>
+                                <button class="px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

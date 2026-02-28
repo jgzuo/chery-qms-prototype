@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>横展详情 - DP-2024-015 - Q-Galaxy 质量管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE',
+                            300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6',
+                            600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A',
+                        },
+                        slate: { 850: '#1E293B', 900: '#0F172A' }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .transition-all-200 { transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-enter { animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .timeline-line { position: absolute; left: 15px; top: 30px; bottom: 0; width: 2px; background: #E5E7EB; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 antialiased">
+    <div x-data="{ sidebarOpen: true, activeTab: 'overview' }" class="flex h-screen overflow-hidden">
+        <aside :class="sidebarOpen ? 'w-60' : 'w-16'" class="bg-slate-900 text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20">
+            <div class="h-14 flex items-center px-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-lg shrink-0">Q</div>
+                    <span x-show="sidebarOpen" class="font-serif font-semibold text-white text-lg tracking-tight">Q-Galaxy</span>
+                </div>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span x-show="sidebarOpen">首页工作台</span>
+                </a>
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">问题管理</div>
+                <a href="daily-clear-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i><span x-show="sidebarOpen">问题日清</span><span x-show="sidebarOpen" class="ml-auto text-xs bg-slate-700 text-slate-300 rounded-full">5</span>
+                </a>
+                <a href="issue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i><span x-show="sidebarOpen">问题改进</span><span x-show="sidebarOpen" class="ml-auto text-xs bg-slate-700 text-slate-300 rounded-full">12</span>
+                </a>
+                <a href="clue-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="search" class="w-5 h-5"></i><span x-show="sidebarOpen">缺陷线索</span><span x-show="sidebarOpen" class="ml-auto text-xs bg-slate-700 text-slate-300 rounded-full">8</span>
+                </a>
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">质量管理</div>
+                <a href="qlc-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i><span x-show="sidebarOpen">QLC管理</span>
+                </a>
+                <a href="loophole-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i><span x-show="sidebarOpen">漏洞管理</span><span x-show="sidebarOpen" class="ml-auto text-xs bg-slate-700 text-slate-300 rounded-full">3</span>
+                </a>
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">知识管理</div>
+                <a href="knowledge-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="lightbulb" class="w-5 h-5"></i><span x-show="sidebarOpen">经验提炼</span>
+                </a>
+                <a href="review-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i><span x-show="sidebarOpen">问题复盘</span>
+                </a>
+                <a href="deploy-list.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-600/20 text-primary-400 transition-all-200">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i><span x-show="sidebarOpen" class="font-medium">问题横展</span>
+                </a>
+                <div x-show="sidebarOpen" class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">数据分析</div>
+                <a href="report-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-all-200">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span x-show="sidebarOpen">统计报表</span>
+                </a>
+            </nav>
+            <div class="p-3 border-t border-slate-800">
+                <button @click="sidebarOpen = !sidebarOpen" class="w-full flex items-center justify-center p-2 rounded-lg hover:bg-slate-800 text-slate-400 transition-all-200">
+                    <i data-lucide="chevron-left" :class="sidebarOpen ? '' : 'rotate-180'" class="w-5 h-5 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+                <nav class="flex items-center gap-2 text-sm text-gray-500">
+                    <a href="dashboard.html" class="hover:text-gray-700">首页</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <a href="deploy-list.html" class="hover:text-gray-700">问题横展</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    <span class="font-medium text-gray-800">DP-2024-015</span>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center gap-3 p-1.5 rounded-lg hover:bg-gray-100 transition-all-200">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-sm">张</div>
+                            <span class="text-sm font-medium text-gray-700">张工程师</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                        </button>
+                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="user" class="w-4 h-4"></i>个人资料</a>
+                            <a href="#" class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="settings" class="w-4 h-4"></i>设置</a>
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="login.html" class="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50"><i data-lucide="log-out" class="w-4 h-4"></i>退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-auto p-6">
+                <div class="page-enter max-w-5xl mx-auto">
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 p-6 mb-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="text-sm text-gray-500">DP-2024-015</span>
+                                    <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">执行中</span>
+                                </div>
+                                <h1 class="text-xl font-serif font-semibold text-gray-800 mb-2">G3焊接强度不足质量改进横展</h1>
+                                <p class="text-gray-600 text-sm">基于G3焊接问题的改进措施，横展至G4项目及新能源平台</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors shadow-sm">
+                                    <i data-lucide="check-circle" class="w-4 h-4"></i>确认完成
+                                </button>
+                                <button class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>编辑
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-6 mt-6 pt-6 border-t border-gray-100">
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">源问题</div>
+                                <a href="issue-detail.html" class="text-sm text-primary-600 hover:text-primary-700">IM-2024-156</a>
+                                <div class="text-xs text-gray-500">车身焊接强度不足</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">横展范围</div>
+                                <div class="text-sm font-medium text-gray-800">G4项目、新能源平台</div>
+                                <div class="text-xs text-gray-500">共 3 个项目</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">总体进度</div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-blue-500 rounded-full" style="width: 75%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-800">75%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">责任部门</div>
+                                <div class="text-sm font-medium text-gray-800">整车制造中心</div>
+                                <div class="text-xs text-gray-500">负责人：王工</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-soft border border-gray-100 mb-6">
+                        <div class="border-b border-gray-200">
+                            <nav class="flex">
+                                <button @click="activeTab = 'overview'" :class="activeTab === 'overview' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">横展概览</button>
+                                <button @click="activeTab = 'progress'" :class="activeTab === 'progress' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">执行进度</button>
+                                <button @click="activeTab = 'timeline'" :class="activeTab === 'timeline' ? 'border-b-2 border-primary-500 text-primary-600' : 'text-gray-500 hover:text-gray-700'" class="px-6 py-4 text-sm font-medium transition-colors">处理历史</button>
+                            </nav>
+                        </div>
+
+                        <div class="p-6">
+                            <div x-show="activeTab === 'overview'">
+                                <div class="space-y-6">
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-gray-800 mb-3">横展目标</h3>
+                                        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                                            <p class="text-sm text-gray-700 leading-relaxed">将G3项目焊接质量问题的改进措施，系统性地横展至G4项目和新能源平台，确保同类问题不再重复发生，提升整体制造质量水平。</p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-gray-800 mb-3">横展措施</h3>
+                                        <div class="space-y-3">
+                                            <div class="flex items-start gap-3 p-4 border border-gray-200 rounded-lg">
+                                                <div class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">1</div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-gray-800">工艺参数标准化</div>
+                                                    <p class="text-sm text-gray-600 mt-1">将G3优化后的焊接参数纳入企业标准，要求新项目必须严格执行</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-start gap-3 p-4 border border-gray-200 rounded-lg">
+                                                <div class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">2</div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-gray-800">设备点检制度推广</div>
+                                                    <p class="text-sm text-gray-600 mt-1">在所有生产线推广电极头寿命预警系统</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-start gap-3 p-4 border border-gray-200 rounded-lg">
+                                                <div class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">3</div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-gray-800">人员培训</div>
+                                                    <p class="text-sm text-gray-600 mt-1">组织G4和新能源项目相关人员进行专项培训</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-gray-800 mb-3">验证要求</h3>
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <ul class="space-y-2 text-sm text-gray-700">
+                                                <li class="flex items-start gap-2"><i data-lucide="check-square" class="w-4 h-4 text-primary-600 mt-0.5"></i><span>首批产品焊接强度100%合格</span></li>
+                                                <li class="flex items-start gap-2"><i data-lucide="check-square" class="w-4 h-4 text-primary-600 mt-0.5"></i><span>连续生产1000台无同类问题</span></li>
+                                                <li class="flex items-start gap-2"><i data-lucide="check-square" class="w-4 h-4 text-primary-600 mt-0.5"></i><span>操作人员技能考核100%通过</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div x-show="activeTab === 'progress'" style="display: none;">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i></div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-800">G4项目 - 焊装车间</div>
+                                                <div class="text-xs text-gray-500">责任人：张工 | 完成时间：2024-03-01</div>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded">已完成</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><i data-lucide="loader-2" class="w-4 h-4 text-blue-600"></i></div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-800">G4项目 - 总装车间</div>
+                                                <div class="text-xs text-gray-500">责任人：李工 | 计划完成：2024-03-15</div>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">进行中 60%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><i data-lucide="loader-2" class="w-4 h-4 text-blue-600"></i></div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-800">新能源平台</div>
+                                                <div class="text-xs text-gray-500">责任人：王工 | 计划完成：2024-03-20</div>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">进行中 30%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div x-show="activeTab === 'timeline'" style="display: none;">
+                                <div class="relative space-y-6 pl-8">
+                                    <div class="timeline-line"></div>
+                                    <div class="relative">
+                                        <div class="absolute -left-8 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4 text-blue-600"></i></div>
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium text-gray-800">横展计划创建</span><span class="text-xs text-gray-500">2024-02-25</span></div>
+                                            <p class="text-sm text-gray-600">质量部创建横展计划，确定横展范围和责任人</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative">
+                                        <div class="absolute -left-8 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i></div>
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium text-gray-800">G4焊装完成</span><span class="text-xs text-gray-500">2024-03-01</span></div>
+                                            <p class="text-sm text-gray-600">G4项目焊装车间已完成改进措施实施，验证合格</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

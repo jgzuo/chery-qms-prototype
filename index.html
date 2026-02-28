@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Galaxy 原型设计导航</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE',
+                            300: '#93C5FD', 400: '#60A5FA', 500: '#3B82F6',
+                            600: '#2563EB', 700: '#1D4ED8', 800: '#1E40AF', 900: '#1E3A8A',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%); min-height: 100vh; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeInUp 0.6s ease-out forwards; }
+    </style>
+</head>
+<body class="font-sans text-gray-800">
+
+    <div class="max-w-6xl mx-auto px-6 py-12">
+        <!-- Header -->
+        <div class="text-center mb-12 animate-fade-in">
+            <div class="inline-flex items-center gap-3 mb-4">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-2xl shadow-lg">Q</div>
+                <div class="text-left">
+                    <h1 class="font-serif text-3xl font-semibold text-gray-800">Q-Galaxy</h1>
+                    <p class="text-gray-500 text-sm">质量管理系统原型设计</p>
+                </div>
+            </div>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                全价值链问题端到端管理平台 - HTML高保真原型<br>
+                <span class="text-sm text-gray-400">设计风格：淡雅高级专业风</span>
+            </p>
+        </div>
+
+        <!-- Navigation Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- 用户认证 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.1s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-primary-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">用户认证</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="login.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">登录页</span>
+                        <span class="text-gray-400 group-hover:text-primary-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 首页工作台 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.15s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-emerald-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">首页工作台</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="dashboard.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">管理驾驶舱</span>
+                        <span class="text-gray-400 group-hover:text-emerald-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 问题日清管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.2s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">问题日清管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="daily-clear-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">任务中心</span>
+                        <span class="text-gray-400 group-hover:text-blue-600">→</span>
+                    </a>
+                    <a href="daily-clear-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">任务详情</span>
+                        <span class="text-gray-400 group-hover:text-blue-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 问题改进管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.25s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-amber-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">问题改进管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="issue-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">问题列表</span>
+                        <span class="text-gray-400 group-hover:text-amber-600">→</span>
+                    </a>
+                    <a href="issue-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">问题详情</span>
+                        <span class="text-gray-400 group-hover:text-amber-600">→</span>
+                    </a>
+                    <a href="issue-create.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">问题提报</span>
+                        <span class="text-gray-400 group-hover:text-amber-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 缺陷线索管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.3s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-purple-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">缺陷线索管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="clue-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">线索列表</span>
+                        <span class="text-gray-400 group-hover:text-purple-600">→</span>
+                    </a>
+                    <a href="clue-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">线索详情</span>
+                        <span class="text-gray-400 group-hover:text-purple-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- QLC管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.35s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-rose-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">QLC管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="qlc-dashboard.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">项目看板</span>
+                        <span class="text-gray-400 group-hover:text-rose-600">→</span>
+                    </a>
+                    <a href="qlc-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">项目详情</span>
+                        <span class="text-gray-400 group-hover:text-rose-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 漏洞管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.375s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-red-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">漏洞管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="loophole-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">漏洞清单</span>
+                        <span class="text-gray-400 group-hover:text-red-600">→</span>
+                    </a>
+                    <a href="loophole-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">漏洞详情</span>
+                        <span class="text-gray-400 group-hover:text-red-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 知识管理 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.4s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">知识管理</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="knowledge-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">经验提炼</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                    <a href="knowledge-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">经验详情</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                    <a href="review-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">问题复盘</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                    <a href="review-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">复盘详情</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                    <a href="deploy-list.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">问题横展</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                    <a href="deploy-detail.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">横展详情</span>
+                        <span class="text-gray-400 group-hover:text-teal-600">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 统计报表 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover animate-fade-in" style="animation-delay: 0.4s">
+                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-cyan-50 to-white">
+                    <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">数据分析</h2>
+                </div>
+                <div class="p-5 space-y-2">
+                    <a href="report-dashboard.html" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group">
+                        <span class="text-gray-700">统计报表中心</span>
+                        <span class="text-gray-400 group-hover:text-cyan-600">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-sm text-gray-400">
+            <p>奇瑞汽车 Q-Galaxy 质量管理系统原型 v1.0</p>
+            <p class="mt-1">© 2026 奇瑞汽车 版权所有</p>
+        </div>
+    </div>
+
+</body>
+</html>

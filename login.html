@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Q-Galaxy 质量管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#EFF6FF', 100: '#DBEAFE', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8' }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .animated-gradient {
+            background: linear-gradient(-45deg, #1e3a5f, #2d5a87, #1e3a5f, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center animated-gradient p-4">
+
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-0 rounded-2xl overflow-hidden shadow-2xl">
+        <!-- 左侧：品牌展示 -->
+        <div class="hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary-600/20 to-transparent"></div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-bold">Q</div>
+                    <span class="font-serif text-2xl font-semibold tracking-tight">Q-Galaxy</span>
+                </div>
+                <h1 class="font-serif text-4xl font-semibold leading-tight mb-6">全价值链问题<br/>端到端管理平台</h1>
+                <p class="text-white/80 text-lg leading-relaxed max-w-sm">构建统一、智能、可扩展的质量管理生态，实现质量问题全生命周期的数字化闭环。</p>
+            </div>
+            <div class="relative z-10 space-y-4">
+                <div class="flex items-center gap-4 text-white/90">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-primary-300"></i>
+                    <span>日清管理 T+1响应</span>
+                </div>
+                <div class="flex items-center gap-4 text-white/90">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-primary-300"></i>
+                    <span>AI智能分析与推荐</span>
+                </div>
+                <div class="flex items-center gap-4 text-white/90">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-primary-300"></i>
+                    <span>全链路数据贯通</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：登录表单 -->
+        <div class="glass p-8 lg:p-12">
+            <div class="lg:hidden flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold">Q</div>
+                <span class="font-serif text-xl font-semibold text-gray-800">Q-Galaxy</span>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-2xl font-serif font-semibold text-gray-800 mb-2">欢迎回来</h2>
+                <p class="text-gray-500">请使用您的账号密码登录系统</p>
+            </div>
+
+            <form class="space-y-6" x-data="{ showPassword: false }">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">用户名/邮箱</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" placeholder="请输入用户名" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">密码</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input :type="showPassword ? 'text' : 'password'" placeholder="请输入密码" class="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all">
+                        <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i :data-lucide="showPassword ? 'eye-off' : 'eye'" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                        <span class="text-sm text-gray-600">记住我</span>
+                    </label>
+                    <a href="#" class="text-sm text-primary-600 hover:text-primary-700">忘记密码？</a>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors shadow-lg shadow-primary-600/30">
+                    登录
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <p class="text-sm text-gray-500 mb-4">其他登录方式</p>
+                <div class="flex gap-4">
+                    <button class="flex-1 flex items-center justify-center gap-2 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i data-lucide="building-2" class="w-5 h-5 text-gray-600"></i>
+                        <span class="text-sm text-gray-700">企业微信</span>
+                    </button>
+                    <button class="flex-1 flex items-center justify-center gap-2 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-gray-600"></i>
+                        <span class="text-sm text-gray-700">短信验证码</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <p class="text-xs text-gray-400">© 2026 奇瑞汽车 版权所有 | 质量问题管理平台 v1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>
